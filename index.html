@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ec5d1a">
+<title>Frutazzy Produção</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático, chão de fábrica; frases curtas, botões grandes para usar de luva.
+   IDEA: a ficha "Produção Diária" impressa, virada formulário vivo, com cabeçalho cor de suco de laranja.
+   PICTURE: o próprio trabalho: formulário, lista por data e sabor, números do dia.
+   COLOUR and TYPE: laranja Frutazzy dominante, azul do logo de apoio, amarelo de destaque; Baloo 2 + Inter.
+   LAYOUT: uma coluna calma no celular; no computador menu no topo e conteúdo até 1240px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff8f1,#1c1410);--card:light-dark(#fff,#2a1e17);--ink:light-dark(#2a1a10,#fbeee3);--mute:light-dark(#7a6252,#c4ab98);--line:light-dark(#f0dccb,#4a372b);--or:#ec5d1a;--orD:light-dark(#c9470d,#ff8a4c);--bl:light-dark(#1d3f8f,#8fb0ff);--blI:light-dark(#fff,#10204a);--ye:#ffd23f;--ok:light-dark(#1f7a3a,#6fd48f);--bad:light-dark(#c62a12,#ff7a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:28px;font-weight:800}h2{font-size:26px;font-weight:800}h3{font-size:19px;font-weight:600}
+header{background:var(--or);color:#fff;padding:12px max(4vw,14px) 0;position:relative}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:1240px;margin:auto;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}.logo svg{flex:none}
+.sync{font-size:13px;font-weight:600;background:rgba(0,0,0,.18);padding:6px 12px;border-radius:99px;border:0;color:#fff;min-height:36px;cursor:pointer}
+nav{display:flex;gap:2px;max-width:1240px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--bg);color:var(--orD)}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+textarea{min-height:80px;resize:vertical}
+input.ia,select.ia,textarea.ia{border-color:var(--or);background:light-dark(#fff1e6,#33231a)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--ye);outline-offset:1px}
+button{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:11px 18px;min-height:46px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.p{background:var(--or);color:#fff}button.b{background:var(--bl);color:var(--blI)}button.g{background:transparent;border:1.5px solid var(--line)}button.r{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+button.sm{min-height:38px;padding:6px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sb{justify-content:space-between}
+.sec{margin:26px 0 12px;padding-top:14px;border-top:2px dashed var(--line)}
+.list{display:grid;gap:10px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;font-weight:400}
+.item{flex-wrap:wrap}.item:hover{border-color:var(--or)}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.t-rascunho{background:light-dark(#fff1c2,#4a3d10);color:light-dark(#7a5a00,#ffd23f)}.t-enviado{background:light-dark(#dfe8ff,#1d2a52);color:var(--bl)}.t-aprovado{background:light-dark(#e6ddff,#2e2352);color:light-dark(#5a32b0,#c3b0ff)}.t-baixado{background:light-dark(#d9f3e0,#163a22);color:var(--ok)}.t-devolvido{background:light-dark(#ffe0d9,#4a1d14);color:var(--bad)}
+.day{font-family:"Baloo 2";font-size:20px;font-weight:800;margin:20px 0 6px;color:var(--orD)}
+.mute{color:var(--mute);font-size:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-size:14px;color:var(--mute);font-weight:600}.kpi span{font-family:"Baloo 2";font-size:clamp(28px,5vw,38px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi.hero{background:var(--or);color:#fff;border:0}.kpi.hero b{color:#fff;opacity:.9}
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:18px;border-radius:6px;background:var(--or)}
+.photo{display:flex;gap:14px;align-items:center;background:light-dark(#fff1e6,#33231a);border:2px dashed var(--or);border-radius:16px;padding:14px;flex-wrap:wrap}
+.photo img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;max-width:92vw;display:none}
+.modal{position:fixed;inset:0;background:rgba(20,10,5,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:15}
+.modal>div{background:var(--card);border-radius:18px;padding:22px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.kv div{background:var(--bg);border-radius:10px;padding:10px}.kv b{display:block;font-size:13px;color:var(--mute);font-weight:600}.kv span{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.big{font-family:"Baloo 2";font-size:clamp(30px,6vw,44px);font-weight:800;line-height:1}
+.neg{color:var(--bad);font-weight:600}
+.hide{display:none!important}
+.banner{background:var(--ye);color:#3a2a00;padding:10px 14px;border-radius:12px;margin-bottom:14px;font-weight:500}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--or)}
+.login .card{max-width:420px;width:100%}
+.pw{font-family:ui-monospace,monospace;font-size:24px;font-weight:700;letter-spacing:2px;background:var(--bg);padding:12px;border-radius:10px;text-align:center}
+.pill{display:inline-flex;gap:4px;background:var(--line);padding:4px;border-radius:12px}.pill button{min-height:38px;padding:6px 12px;font-size:14px;background:transparent}.pill button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media print{header,nav,.noprint,.toast{display:none!important}body{background:#fff;color:#000}main{padding:0}.card{border:0}}
+@media(prefers-reduced-motion:no-preference){.item{transition:border-color .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><div class="login"><div class="card"><h2>Frutazzy</h2><p class="mute">Carregando…</p></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="modal"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

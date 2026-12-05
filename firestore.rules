@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function logado() { return request.auth != null; }
+    function perfil() { return get(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data; }
+    function ativo() { return logado() && exists(/databases/$(db)/documents/usuarios/$(request.auth.uid)) && perfil().ativo == true; }
+    function papel(p) { return ativo() && perfil().papel in p; }
+    function admin() { return papel(['admin']); }
+
+    // Só diz se já existe administrador (para mostrar a tela de primeiro acesso)
+    match /publico/estado { allow read: if true; allow write: if admin(); }
+
+    match /usuarios/{uid} {
+      allow read: if ativo() || (logado() && request.auth.uid == uid);
+      // primeiro administrador: só enquanto não existe nenhum
+      allow create: if (logado() && request.auth.uid == uid && !exists(/databases/$(db)/documents/publico/estado) && request.resource.data.papel == 'admin')
+                    || admin();
+      allow update, delete: if admin();
+    }
+    match /cadastro/{id} { allow read: if ativo(); allow write: if admin(); }
+    match /relatorios/{id} {
+      allow read: if ativo();
+      allow create: if ativo();
+      allow update: if papel(['admin', 'escritorio']) || (ativo() && resource.data._dono == request.auth.uid && resource.data.status in ['rascunho', 'devolvido']);
+      allow delete: if admin();
+    }
+    match /movimentos/{id} { allow read: if ativo(); allow write: if papel(['admin', 'escritorio']); }
+  }
+}

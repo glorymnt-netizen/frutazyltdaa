@@ -1,0 +1,5 @@
+node_modules/
+.firebase/
+*.log
+functions/node_modules/
+.env

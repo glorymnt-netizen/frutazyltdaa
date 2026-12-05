@@ -1,0 +1,10 @@
+{
+  "name": "frutazzy-functions",
+  "main": "index.js",
+  "engines": {"node": "20"},
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "firebase-admin": "^12.0.0",
+    "firebase-functions": "^5.0.0"
+  }
+}
