@@ -176,7 +176,7 @@ function render() {
   if (!me) { app.innerHTML = telaLogin(); return; }
   me = {...me, ...(get('usuarios', me.id) || {})};
   const menu = MENU(); if (!menu.some(m => m[0] === rota)) rota = 'inicio';
-  app.innerHTML = `<header><div class="top"><div class="logo">${logo()}<div><h1>Frutazzy</h1><div style="font-size:13px;opacity:.9">${esc(me.nome)} · ${PAPEIS[me.papel] || ''}</div></div></div><button class="sync" id="sync" data-act="sincronizar"></button></div>
+  app.innerHTML = `<header><div class="top"><div class="logo">${logo()}<div><h1>Frutazzy</h1><div style="font-size:13px;opacity:.9">${esc(me.nome)} · ${PAPEIS[me.papel] || ''}</div></div></div><div class="row" style="gap:8px">${instalado() || IN_CLAUDE ? '' : '<button class="sync" data-act="instalar" data-instalar>📲 Instalar</button>'}<button class="sync" id="sync" data-act="sincronizar"></button></div></div>
   <nav>${menu.map(([k, t]) => `<a href="#${k}"${k === rota ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>
   <main>${!online ? '<div class="banner">Você está sem internet. Pode continuar trabalhando: tudo fica salvo no aparelho e é enviado quando a internet voltar.</div>' : ''}${ED ? telaEditor() : detId ? telaDetalhe() : (TELAS[rota] || TELAS.inicio)()}</main>`;
   badge(); depois();
@@ -191,12 +191,12 @@ function telaLogin() {
    <div><label for="pNome">Seu nome</label><input id="pNome" name="nome" required autocomplete="name"></div>
    <div><label for="pEmail">E-mail</label><input id="pEmail" name="email" type="email" required autocomplete="email"></div>
    <div><label for="pSenha">Senha (mínimo 6 letras ou números)</label><input id="pSenha" name="senha" type="password" minlength="6" required autocomplete="new-password"></div>
-   <button class="p">Criar administrador</button></form></div>`;
+   <button class="p">Criar administrador</button>${botaoInstalar('g')}</form></div>`;
   return `<div class="login"><form class="card grid" data-form="entrar"><div class="row">${logo()}<div><h2>Frutazzy</h2><div class="mute">Produção diária</div></div></div>
    <div><label for="lEmail">E-mail</label><input id="lEmail" name="email" type="email" required autocomplete="username"></div>
    <div><label for="lSenha">Senha</label><input id="lSenha" name="senha" type="password" required autocomplete="current-password"></div>
    <button class="p">Entrar</button><p class="mute" style="margin:0">Esqueceu a senha? Peça ao administrador uma senha nova.</p>
-   ${B?.nome && B !== BackLocal ? '' : '<p class="mute" style="margin:0">Modo de teste: os dados ficam só neste aparelho.</p>'}</form></div>`;
+   ${B?.nome && B !== BackLocal ? '' : '<p class="mute" style="margin:0">Modo de teste: os dados ficam só neste aparelho.</p>'}${botaoInstalar('g')}</form></div>`;
 }
 
 const TELAS = {};
@@ -351,7 +351,7 @@ TELAS.usuarios = () => {
 TELAS.perfil = () => `<h2>Minha conta</h2><div class="grid g2" style="margin-top:14px;align-items:start">
   <div class="card"><h3>${esc(me.nome)}</h3><p class="mute">${esc(me.email)} · ${PAPEIS[me.papel]}</p><p>Conexão: <b>${esc(B?.nome || '')}</b><br>${pendentes() ? pendentes() + ' alteração(ões) esperando internet.' : 'Tudo enviado.'}${S.sync ? '<br><span class="mute">Última sincronização: ' + new Date(S.sync).toLocaleString('pt-BR') + '</span>' : ''}</p><div class="row"><button class="b" data-act="sincronizar">Sincronizar agora</button><button class="r" data-act="sair">Sair</button></div></div>
   <form class="card" data-form="trocarSenha"><h3>Trocar senha</h3><div class="grid" style="margin-top:10px">${B?.criarConta ? '' : '<div><label for="sAt">Senha atual</label><input id="sAt" name="atual" type="password" required autocomplete="current-password"></div>'}<div><label for="sNv">Nova senha</label><input id="sNv" name="nova" type="password" minlength="6" required autocomplete="new-password"></div></div><button class="p" style="margin-top:12px">Salvar nova senha</button></form>
-  <div class="card"><h3>Instalar no celular</h3><p class="mute">No navegador do celular, abra o menu e toque em "Adicionar à tela inicial". O app abre como aplicativo e funciona sem internet.</p></div></div>`;
+  <div class="card"><h3>Instalar como aplicativo</h3>${instalado() ? '<p>✓ Você já está usando o app instalado.</p>' : `<p class="mute">Funciona no Android, iPhone e computador. Instalado, ele abre em tela cheia e funciona sem internet.</p>${botaoInstalar()}`}<p class="mute" style="margin-top:10px"><a href="instalar.html" target="_blank" rel="noopener">Guia de instalação para cada aparelho</a></p></div></div>`;
 
 /* ---------------- planilhas ---------------- */
 const cel = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -382,6 +382,21 @@ async function lerFoto(file) {
   const b2 = document.querySelector('[data-act=foto]'); if (b2) b2.disabled = false;
 }
 
+
+/* ---------------- instalar como aplicativo ---------------- */
+let promptInstalar = null;
+const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const plataforma = () => { const ua = navigator.userAgent; if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/.test(ua)) return 'android'; return 'pc'; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; refreshInstalar(); });
+addEventListener('appinstalled', () => { promptInstalar = null; refreshInstalar(); toast('App instalado! Agora ele aparece junto com os outros aplicativos.'); });
+const refreshInstalar = () => document.querySelectorAll('[data-instalar]').forEach(el => el.classList.toggle('hide', instalado() || IN_CLAUDE));
+const botaoInstalar = (cls = 'b') => `<button type="button" class="${cls}" data-act="instalar" data-instalar${instalado() || IN_CLAUDE ? ' hidden' : ''}>📲 Instalar o app</button>`;
+const GUIA = {
+  android: ['Android (Chrome)', ['Abra o link no <b>Chrome</b>.', 'Toque nos <b>três pontinhos ⋮</b>, no canto de cima.', 'Toque em <b>"Instalar app"</b> (ou "Adicionar à tela inicial").', 'Confirme em <b>Instalar</b>. O ícone da Frutazzy aparece junto com os outros aplicativos.']],
+  ios: ['iPhone e iPad (Safari)', ['Abra o link no <b>Safari</b>.', 'Toque no botão <b>Compartilhar</b> (quadrado com uma seta para cima), na barra de baixo.', 'Role a lista e toque em <b>"Adicionar à Tela de Início"</b>.', 'Toque em <b>Adicionar</b>, no canto de cima. O ícone aparece na tela inicial.']],
+  pc: ['Computador (Chrome ou Edge)', ['Abra o link no <b>Google Chrome</b> ou no <b>Microsoft Edge</b>.', 'Na barra de endereço, clique no ícone de <b>instalar</b> (um monitor com uma seta), do lado direito.', 'Clique em <b>Instalar</b>.', 'Pronto: o app abre na própria janela e ganha um atalho na Área de Trabalho e no menu Iniciar.']]
+};
+const guiaHTML = k => `<h3>${GUIA[k][0]}</h3><ol style="padding-left:20px;margin:8px 0 0">${GUIA[k][1].map(x => `<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>`;
 /* ---------------- ações ---------------- */
 let confT = 0, confK = '';
 function confirmar(k, texto) { if (confK === k && Date.now() - confT < 5000) { confK = ''; return true; } confK = k; confT = Date.now(); toast(texto + ' Toque de novo para confirmar.'); return false; }
@@ -424,6 +439,11 @@ const A = {
   novaSenha: async el => { const u = get('usuarios', el.dataset.id); if (!confirmar('ns' + u.id, `Gerar uma senha nova para ${u.nome}?`)) return; const senha = gerarSenha(), sal = uid(); put('usuarios', u.id, {...u, sal, hash: await hash(senha, sal)}); mostrarSenha(u, senha); },
   fecharModal: () => modal(''),
   fecharFora: (el, e) => { if (e.target === el) modal(''); },
+  instalar: async () => {
+    if (promptInstalar) { promptInstalar.prompt(); try { await promptInstalar.userChoice; } catch {} promptInstalar = null; return; }
+    const k = plataforma(), outroNav = k === 'ios' && /CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+    modal(`${guiaHTML(k)}${outroNav ? '<p class="banner" style="margin-top:12px">No iPhone, a instalação é mais fácil pelo <b>Safari</b>. Copie o link e abra no Safari.</p>' : ''}<p class="mute">Depois de instalado, o app abre em tela cheia e funciona mesmo sem internet.</p><div class="row" style="margin-top:12px"><a href="instalar.html" target="_blank" rel="noopener" class="mute">Ver o guia para todos os aparelhos</a></div><div class="row" style="margin-top:12px"><button class="p" data-act="fecharModal">Entendi</button></div>`);
+  },
   copiar: async el => { try { await navigator.clipboard.writeText(el.dataset.t); toast('Copiado'); } catch { toast('Copie manualmente: ' + el.dataset.t); } },
 };
 const mostrarSenha = (u, senha) => modal(`<h3>Conta de ${esc(u.nome)}</h3><p>Passe estes dados para o funcionário. A senha só aparece agora.</p><p class="mute" style="margin:0">E-mail</p><p style="margin:2px 0 10px"><b>${esc(u.email)}</b></p><p class="mute" style="margin:0">Senha</p><div class="pw">${esc(senha)}</div><div class="row" style="margin-top:14px"><button class="b" data-act="copiar" data-t="${esc('E-mail: ' + u.email + '\nSenha: ' + senha)}">Copiar</button><button class="g" data-act="fecharModal">Pronto</button></div>`);
@@ -491,7 +511,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').innerHT
   if (B.auth) { const cu = B.auth.currentUser; if (cu) S.sessao = cu.uid; else S.sessao = null; }
   if (S.sessao) { const u = get('usuarios', S.sessao); if (u && u.ativo) { me = {...u}; lerHash(); } }
   render(); await B.start(); if (S.sessao && !me) { const u = get('usuarios', S.sessao); if (u && u.ativo) { me = {...u}; lerHash(); } } render(); sync();
-  if ('serviceWorker' in navigator && !IN_CLAUDE && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && !IN_CLAUDE && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 window.__fz = {S, A, F, get: () => ({me, B: B?.nome, ED, detId, rota})};
 }

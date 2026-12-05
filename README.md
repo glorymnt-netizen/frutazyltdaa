@@ -20,7 +20,7 @@ firebase login
 cd pasta-do-app
 firebase deploy --only hosting,firestore
 ```
-O app fica em **https://frutazzy-7cfa2.web.app**.
+O app fica em **https://frutazzy-7cfa2.web.app** e o guia de instalação em **https://frutazzy-7cfa2.web.app/instalar.html**.
 
 Leitura de foto (depois do Blaze, com uma chave da API do Claude de console.anthropic.com):
 ```
@@ -33,7 +33,7 @@ firebase deploy --only functions
 1. Abra o link. Como ainda não existe ninguém, aparece **Primeiro acesso**: crie a conta do administrador.
 2. Em **Cadastros**: sabores (unidades por caixa, ml, validade), insumos (estoque inicial e mínimo), marcas, linhas, tanques e motivos de parada. Depois as **receitas** de cada sabor.
 3. Em **Usuários**: crie a conta de cada funcionário. O app gera a senha para você passar.
-4. No celular, abra o link e toque em **Adicionar à tela inicial**. Assim o app funciona sem internet.
+4. Instale o app em cada aparelho seguindo o guia **https://frutazzy-7cfa2.web.app/instalar.html** (Android, iPhone e computador). Instalado, ele funciona sem internet.
 
 ## Funções de cada pessoa
 - **Conferente**: cria e envia relatórios, corrige os devolvidos.
