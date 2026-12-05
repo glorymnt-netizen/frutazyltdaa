@@ -77,7 +77,9 @@ async function BackFirebase(cfg) {
         let mudou = false; s.docs.forEach(doc => { if (merge(col, doc.id, doc.data())) mudou = true; });
         if (!s.metadata.fromCache && ++n >= COLS.length) carregado = true;
         if (mudou) persist(); refresh();
-      }, e => { console.warn('escuta', col, e?.code); clearTimeout(f._rt); f._rt = setTimeout(() => { if (auth.currentUser) f.start(); }, 4000); })));
+      }, e => { console.warn('escuta', col, e?.code); clearTimeout(f._rt); f._rt = setTimeout(() => { if (auth.currentUser) f.start(); }, e?.code === 'permission-denied' ? 15000 : 4000); })));
+      // o próprio perfil continua legível mesmo bloqueado: é por ele que o app percebe o bloqueio
+      unsub.push(FS.onSnapshot(FS.doc(fs, 'usuarios', auth.currentUser.uid), d => { if (d.exists() && merge('usuarios', d.id, d.data())) { persist(); refresh(); } }, () => {}));
       setTimeout(() => { if (!carregado) { carregado = true; refresh(); } }, 8000);
     },
     async push(col, id, d) { await FS.setDoc(FS.doc(fs, col, id), d); return true; },
