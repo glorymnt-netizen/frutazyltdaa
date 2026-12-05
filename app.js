@@ -11,7 +11,7 @@ const pad = n => String(n).padStart(2, '0');
 const isoDia = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
 const hoje = () => isoDia(new Date());
 const addDias = (s, n) => { const [y,m,d] = s.split('-').map(Number); return isoDia(new Date(y, m-1, d + n)); };
-const dBR = s => s ? s.split('-').reverse().join('/') : '';
+const dBR = s => s ? esc(String(s).split('-').reverse().join('/')) : '';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const COLS = ['usuarios','cadastro','relatorios','movimentos'];
 let IN_CLAUDE = !!(window.claude && window.claude.use);
@@ -89,6 +89,7 @@ async function BackFirebase(cfg) {
       const c = await AU.createUserWithEmailAndPassword(au2, email, senha); const id = c.user.uid; await AU.signOut(au2); return id;
     },
     async trocarSenha(nova) { await AU.updatePassword(auth.currentUser, nova); },
+    async esqueci(email) { auth.languageCode = 'pt'; await AU.sendPasswordResetEmail(auth, email); },
     async lerFoto(blob, prompt) {
       const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
       const fn = FN.httpsCallable(FN.getFunctions(app, 'southamerica-east1'), 'lerFicha');
@@ -195,7 +196,7 @@ function telaLogin() {
   return `<div class="login"><form class="card grid" data-form="entrar"><div class="row">${logo()}<div><h2>Frutazzy</h2><div class="mute">Produção diária</div></div></div>
    <div><label for="lEmail">E-mail</label><input id="lEmail" name="email" type="email" required autocomplete="username"></div>
    <div><label for="lSenha">Senha</label><input id="lSenha" name="senha" type="password" required autocomplete="current-password"></div>
-   <button class="p">Entrar</button><p class="mute" style="margin:0">Esqueceu a senha? Peça ao administrador uma senha nova.</p>
+   <button class="p">Entrar</button>${B?.esqueci ? '<button type="button" class="g" data-act="esqueci">Esqueci minha senha</button>' : '<p class="mute" style="margin:0">Esqueceu a senha? Peça ao administrador uma senha nova.</p>'}
    ${B?.nome && B !== BackLocal ? '' : '<p class="mute" style="margin:0">Modo de teste: os dados ficam só neste aparelho.</p>'}${botaoInstalar('g')}</form></div>`;
 }
 
@@ -406,6 +407,7 @@ const A = {
   sair: () => { if (B !== BackLocal && pendentes() && !confirmar('sair', 'Há alterações que ainda não foram enviadas. Se sair agora elas continuam salvas neste aparelho.')) return; sair(); },
   periodo: el => { filtro.periodo = el.dataset.p; render(); },
   limparFiltro: () => { Object.assign(filtro, {q: '', de: '', ate: '', sabor: '', status: ''}); render(); },
+  esqueci: async () => { const email = (document.getElementById('lEmail')?.value || '').trim(); if (!email) return toast('Digite o seu e-mail no campo acima e toque de novo.'); if (!online) return toast('Precisa de internet para isso.'); try { await B.esqueci(email); } catch (e) { if (!/user-not-found|invalid/.test(e.code || '')) return toast('Não foi possível enviar: ' + (e.code || e.message)); } toast('Se este e-mail tiver conta, chegou um link para criar uma senha nova. Veja também o spam.'); },
   abrirRel: el => { const r = get('relatorios', el.dataset.id); if (!r) return; if (r._dono === me.id && ['rascunho', 'devolvido'].includes(r.status)) abrirEditor(r.id); else { detId = r.id; render(); scrollTo(0, 0); } },
   voltarDet: () => { detId = null; render(); },
   editarDet: () => abrirEditor(detId),

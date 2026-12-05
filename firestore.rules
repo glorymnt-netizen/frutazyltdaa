@@ -20,8 +20,13 @@ service cloud.firestore {
     match /cadastro/{id} { allow read: if ativo(); allow write: if admin(); }
     match /relatorios/{id} {
       allow read: if ativo();
-      allow create: if ativo();
-      allow update: if papel(['admin', 'escritorio']) || (ativo() && resource.data._dono == request.auth.uid && resource.data.status in ['rascunho', 'devolvido']);
+      // conferente só cria/edita o próprio relatório como rascunho ou enviado; aprovar e dar baixa é do escritório
+      allow create: if papel(['admin', 'escritorio']) || (ativo() && request.resource.data._dono == request.auth.uid && request.resource.data.status in ['rascunho', 'enviado']);
+      allow update: if admin()
+                    || (papel(['escritorio']) && request.resource.data.get('_del', false) != true)
+                    || (ativo() && resource.data._dono == request.auth.uid && resource.data.status in ['rascunho', 'devolvido']
+                        && request.resource.data._dono == request.auth.uid && request.resource.data.status in ['rascunho', 'enviado']
+                        && (request.resource.data.get('_del', false) != true || resource.data.status == 'rascunho'));
       allow delete: if admin();
     }
     match /movimentos/{id} { allow read: if ativo(); allow write: if papel(['admin', 'escritorio']); }
