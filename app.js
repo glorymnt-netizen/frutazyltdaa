@@ -77,7 +77,7 @@ async function BackFirebase(cfg) {
         let mudou = false; s.docs.forEach(doc => { if (merge(col, doc.id, doc.data())) mudou = true; });
         if (!s.metadata.fromCache && ++n >= COLS.length) carregado = true;
         if (mudou) persist(); refresh();
-      }, () => {})));
+      }, e => { console.warn('escuta', col, e?.code); clearTimeout(f._rt); f._rt = setTimeout(() => { if (auth.currentUser) f.start(); }, 4000); })));
       setTimeout(() => { if (!carregado) { carregado = true; refresh(); } }, 8000);
     },
     async push(col, id, d) { await FS.setDoc(FS.doc(fs, col, id), d); return true; },
@@ -459,7 +459,7 @@ const F = {
     if (B?.criarConta) { try { id = await B.criarConta(email, fd.senha); await B.login(email, fd.senha); } catch (e) { return toast('Não foi possível criar: ' + (e.code || e.message)); } }
     else id = uid();
     const sal = uid(), u = {nome: fd.nome.trim(), email, papel: 'admin', ativo: true, criado: Date.now(), ...(B?.criarConta ? {} : {sal, hash: await hash(fd.senha, sal)})};
-    me = {id, ...u}; put('usuarios', id, u, true); if (B?.marcarAdmin) { try { await B.push('usuarios', id, {...u, _u: Date.now(), _by: id}); await B.marcarAdmin(); } catch (e) { console.warn(e); } } entrarComo({id, ...u}); toast('Administrador criado. Comece pelos Cadastros.');
+    me = {id, ...u}; put('usuarios', id, u, true); if (B?.marcarAdmin) { try { await B.push('usuarios', id, {...u, _u: Date.now(), _by: id}); await B.marcarAdmin(); await B.start(); } catch (e) { console.warn(e); } } entrarComo({id, ...u}); toast('Administrador criado. Comece pelos Cadastros.');
   },
   novoRel(fd) { const id = fd.data + '_' + uid(), s = cad().sabores.find(x => x.nome === fd.sabor) || {}; const r = {data: fd.data, sabor: fd.sabor, marca: fd.marca || '', status: 'rascunho', criado: Date.now(), _dono: me.id, conf: me.nome, unCx: s.unPorCx || '', validade: s.validadeDias ? addDias(fd.data, numD(s.validadeDias)) : ''}; put('relatorios', id, r, true); abrirEditor(id); },
   editor() { const falta = !numD(ED.cx) ? 'o CX total' : !ED.lote ? 'o lote' : ''; if (falta) return toast('Preencha ' + falta + ' antes de enviar.'); salvarED('enviado'); },
